@@ -39,7 +39,7 @@ git clone https://github.com/ch1c0t/mutation-canary.git \
 cd "$HOME/.local/share/mutation-canary"
 
 gem build mutation-canary.gemspec
-gem install --user-install mutation-canary-0.1.1.gem
+gem install --user-install mutation-canary-0.1.2.gem
 ~~~
 
 Add the user gem executable directory to your `PATH`. For Bash, add
@@ -64,7 +64,7 @@ the package from that checkout:
 git -C "$HOME/.local/share/mutation-canary" pull --ff-only
 cd "$HOME/.local/share/mutation-canary"
 gem build mutation-canary.gemspec
-gem install --user-install --force mutation-canary-0.1.1.gem
+gem install --user-install --force mutation-canary-0.1.2.gem
 ~~~
 
 For development without installing the gem, run
