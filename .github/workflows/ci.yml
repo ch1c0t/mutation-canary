@@ -35,3 +35,13 @@ jobs:
       - name: Check CLI
         working-directory: source
         run: ruby bin/mutation-canary --help
+      - name: Build and install gem
+        working-directory: source
+        run: |
+          gem build mutation-canary.gemspec
+          user_gem_dir="$(ruby -rrubygems -e 'print Gem.user_dir')"
+          user_bin="$user_gem_dir/bin"
+          gem install --local --user-install --no-document \
+            mutation-canary-0.1.0.gem
+          GEM_HOME="$user_gem_dir" GEM_PATH="$user_gem_dir" \
+            PATH="$user_bin:$PATH" mutation-canary --help

@@ -7,6 +7,8 @@ require "securerandom"
 require "tmpdir"
 require "yaml"
 
+require_relative "mutation_canary/version"
+
 module MutationCanary
   class Error < StandardError; end
 end
