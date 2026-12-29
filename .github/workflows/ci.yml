@@ -45,3 +45,10 @@ jobs:
             mutation-canary-0.1.1.gem
           GEM_HOME="$user_gem_dir" GEM_PATH="$user_gem_dir" \
             PATH="$user_bin:$PATH" mutation-canary --help
+          installed_version="$(
+            GEM_HOME="$user_gem_dir" GEM_PATH="$user_gem_dir" \
+              PATH="$user_bin:$PATH" mutation-canary --version
+          )"
+          expected_version="mutation-canary $(ruby -Ilib -e \
+            'require "mutation_canary/version"; print VERSION rescue print MutationCanary::VERSION')"
+          test "$installed_version" = "$expected_version"
