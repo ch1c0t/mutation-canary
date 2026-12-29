@@ -5,7 +5,7 @@ RSpec.describe MutationCanary::Config do
   def write_config(data)
     path = File.join(@directory, ".mutation-canary.yml")
     File.write(path, YAML.dump(data))
-    described_class.load(path)
+    described_class.load(path, root: Dir.pwd)
   end
 
   before { @directory = Dir.mktmpdir("mutation-canary-spec-") }
