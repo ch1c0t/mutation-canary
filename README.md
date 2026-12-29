@@ -33,6 +33,7 @@ bundle exec rspec
 Until the gem is published to RubyGems, build and install it from a clone:
 
 ~~~sh
+mkdir -p "$HOME/.local/share"
 git clone https://github.com/ch1c0t/mutation-canary.git \
   "$HOME/.local/share/mutation-canary"
 cd "$HOME/.local/share/mutation-canary"
