@@ -82,6 +82,8 @@ mutations:
 Each mutation must have a unique name, an existing patch file, one or more
 allowed changed paths, and at least one expected failure. The changed path
 set after applying the patch must exactly equal allowed_files.
+Paths are relative to the target repository root, even when the manifest
+is stored in a subdirectory.
 
 For RSpec, the acceptance job should write JSON using RSpec's JSON
 formatter and upload the file as a workflow artifact, even when specs fail.
@@ -102,15 +104,17 @@ duplicate, missing, or unrelated failures cause verification to fail.
 From the target repository:
 
 ~~~sh
-bundle exec ruby /path/to/mutation-canary/bin/mutation-canary --list
-bundle exec ruby /path/to/mutation-canary/bin/mutation-canary protocol-version
+ruby /path/to/mutation-canary/bin/mutation-canary --list
+ruby /path/to/mutation-canary/bin/mutation-canary protocol-version
 ~~~
 
 You can select another base branch or config file:
 
 ~~~sh
-bin/mutation-canary --base release/1.x protocol-version
-bin/mutation-canary --config config/canaries.yml protocol-version
+ruby /path/to/mutation-canary/bin/mutation-canary \
+  --base release/1.x protocol-version
+ruby /path/to/mutation-canary/bin/mutation-canary \
+  --config config/canaries.yml protocol-version
 ~~~
 
 The runner writes downloaded reports under build/mutation-canary/.
