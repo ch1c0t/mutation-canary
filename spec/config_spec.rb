@@ -35,6 +35,7 @@ RSpec.describe MutationCanary::Config do
   it "loads a valid project manifest" do
     config = write_config(valid_config)
     expect(config.mutation("sample")).to include("patch" => "patches/sample.patch")
+    expect(config.root).to eq(File.realpath(File.expand_path("..", __dir__)))
   end
 
   it "rejects an unsupported config version" do
