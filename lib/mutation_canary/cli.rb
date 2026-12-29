@@ -4,6 +4,9 @@ module MutationCanary
       options = {config: ".mutation-canary.yml"}
       parser = OptionParser.new do |opts|
         opts.banner = "Usage: mutation-canary [options] NAME"
+        opts.on("-v", "--version", "Show version") do
+          options[:version] = true
+        end
         opts.on("--config PATH", "Config file") do |value|
           options[:config] = value
         end
@@ -19,6 +22,10 @@ module MutationCanary
       end
       args = arguments.dup
       parser.parse!(args)
+      if options[:version]
+        puts "mutation-canary #{VERSION}"
+        return 0
+      end
       if options[:help]
         puts parser
         return 0
