@@ -2,11 +2,16 @@ module MutationCanary
   class Config
     attr_reader :root, :github, :pull_request, :git, :mutations
 
-    def self.load(path)
-      root, status = Open3.capture2("git", "rev-parse", "--show-toplevel")
-      raise Error, "Run mutation-canary inside a Git repository" unless
-        status.success?
-      root = File.realpath(root.strip)
+    def self.load(path, root: nil)
+      root ||= begin
+        output, status = Open3.capture2(
+          "git", "rev-parse", "--show-toplevel"
+        )
+        raise Error, "Run mutation-canary inside a Git repository" unless
+          status.success?
+        output.strip
+      end
+      root = File.realpath(root)
       config_path = File.expand_path(path, root)
       data = YAML.safe_load(
         File.read(config_path), permitted_classes: [], aliases: false
