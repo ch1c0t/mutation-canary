@@ -50,5 +50,5 @@ jobs:
               PATH="$user_bin:$PATH" mutation-canary --version
           )"
           expected_version="mutation-canary $(ruby -Ilib -e \
-            'require "mutation_canary/version"; print VERSION rescue print MutationCanary::VERSION')"
+            'require "mutation_canary/version"; print MutationCanary::VERSION')"
           test "$installed_version" = "$expected_version"
