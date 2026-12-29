@@ -121,6 +121,9 @@ module MutationCanary
 
     def validate_mutation(item)
       validate_relative_path(required_string(item, "patch"), "patch")
+      %w[source spec].each do |key|
+        validate_relative_path(item[key], key) if item.key?(key)
+      end
       files = item.fetch("allowed_files")
       raise Error, "allowed_files must be a non-empty sequence" unless
         files.is_a?(Array) && !files.empty?
