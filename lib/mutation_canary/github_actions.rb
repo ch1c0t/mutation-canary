@@ -38,10 +38,7 @@ module MutationCanary
         @config.pull_request.fetch("title", "[mutation] %{name}"),
         name: mutation.fetch("name")
       )
-      expected = mutation.fetch("expected_failures").map do |item|
-        "- #{item.fetch("example")}: #{item.fetch("assertion")}"
-      end.join("; ")
-      body = "Intentional mutation canary. Expected failures: #{expected}"
+      body = pull_request_body(workspace, mutation)
       output = @command.call(
         "gh", "pr", "create", "--repo", @repository,
         "--base", workspace.base, "--head", workspace.branch,
@@ -95,6 +92,22 @@ module MutationCanary
     end
 
     private
+
+    def pull_request_body(workspace, mutation)
+      sections = ["Intentional mutation canary for `#{workspace.branch}`."]
+      sections << "Source: `#{mutation["source"]}`" if mutation["source"]
+      if mutation["spec"]
+        sections << "Targeted acceptance spec: `#{mutation["spec"]}`"
+      end
+      expected = mutation.fetch("expected_failures").map do |item|
+        "- `#{item.fetch("example")}`: `#{item.fetch("assertion")}`"
+      end
+      sections << (["Expected failures:"] + expected).join("\n")
+      sections << "The build must pass. Acceptance must fail on exactly " \
+        "these examples and assertions, with no additional failures."
+      sections << "This temporary PR is closed after successful verification."
+      sections.join("\n\n")
+    end
 
     def find_run(branch, head_sha)
       json = @command.call(

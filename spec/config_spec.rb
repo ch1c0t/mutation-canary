@@ -54,6 +54,24 @@ RSpec.describe MutationCanary::Config do
     )
   end
 
+  it "accepts optional source and spec metadata" do
+    data = valid_config
+    data["mutations"][0]["source"] = "src/sample.cpp"
+    data["mutations"][0]["spec"] = "spec/sample_spec.rb"
+    config = write_config(data)
+    expect(config.mutation("sample")).to include(
+      "source" => "src/sample.cpp", "spec" => "spec/sample_spec.rb"
+    )
+  end
+
+  it "rejects unsafe source and spec metadata paths" do
+    data = valid_config
+    data["mutations"][0]["spec"] = "../outside_spec.rb"
+    expect { write_config(data) }.to raise_error(
+      MutationCanary::Error, /safe relative path/
+    )
+  end
+
   it "rejects unsafe patch paths" do
     data = valid_config
     data["mutations"][0]["patch"] = "../outside.patch"

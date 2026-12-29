@@ -28,9 +28,10 @@ module MutationCanary
         report_path, mutation.fetch("expected_failures")
       ).verify!
       @verified = true
-      puts "Mutation canary verified: #{name}"
       puts "RSpec report: #{report_path}"
+      puts "Build: success; acceptance: expected failure"
       puts "CI: #{details["url"]}"
+      puts "PASS: #{name} was detected by the expected PR checks."
       true
     ensure
       cleanup(github) if defined?(github) && github

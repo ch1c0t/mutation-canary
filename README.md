@@ -39,7 +39,7 @@ git clone https://github.com/ch1c0t/mutation-canary.git \
 cd "$HOME/.local/share/mutation-canary"
 
 gem build mutation-canary.gemspec
-gem install --user-install mutation-canary-0.1.0.gem
+gem install --user-install mutation-canary-0.1.1.gem
 ~~~
 
 Add the user gem executable directory to your `PATH`. For Bash, add
@@ -63,7 +63,7 @@ the package from that checkout:
 git -C "$HOME/.local/share/mutation-canary" pull --ff-only
 cd "$HOME/.local/share/mutation-canary"
 gem build mutation-canary.gemspec
-gem install --user-install --force mutation-canary-0.1.0.gem
+gem install --user-install --force mutation-canary-0.1.1.gem
 ~~~
 
 For development without installing the gem, run
@@ -109,6 +109,8 @@ mutations:
     patch: scripts/mutations/protocol-version.patch
     allowed_files:
       - src/protocol.cpp
+    source: src/protocol.cpp
+    spec: spec/acceptance/protocol_version_spec.rb
     expected_failures:
       - example: rejects unsupported protocol versions
         assertion: expected rejected request
@@ -127,8 +129,9 @@ mutations:
 Each mutation must have a unique name, an existing patch file, one or more
 allowed changed paths, and at least one expected failure. The changed path
 set after applying the patch must exactly equal allowed_files.
-Paths are relative to the target repository root, even when the manifest
-is stored in a subdirectory.
+Optional source and spec paths are shown in the temporary pull request
+description. All paths are relative to the target repository root, even
+when the manifest is stored in a subdirectory.
 
 For RSpec, the acceptance job should write JSON using RSpec's JSON
 formatter and upload the file as a workflow artifact, even when specs fail.
