@@ -47,8 +47,8 @@ RSpec.describe MutationCanary::Config do
 
   it "rejects duplicate mutation names" do
     data = valid_config
-    data["mutations"] = [data["mutations"].first,
-                         data["mutations"].first.dup]
+    copy = Marshal.load(Marshal.dump(data["mutations"].first))
+    data["mutations"] = [data["mutations"].first, copy]
     expect { write_config(data) }.to raise_error(
       MutationCanary::Error, /must be unique/
     )
