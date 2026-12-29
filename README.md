@@ -28,6 +28,43 @@ bundle install
 bundle exec rspec
 ~~~
 
+## Install the command on PATH
+
+Clone the tool into a stable location under your home directory and link
+its executable into `~/.local/bin`:
+
+~~~sh
+mkdir -p "$HOME/.local/share" "$HOME/.local/bin"
+git clone https://github.com/ch1c0t/mutation-canary.git \
+  "$HOME/.local/share/mutation-canary"
+ln -sfn "$HOME/.local/share/mutation-canary/bin/mutation-canary" \
+  "$HOME/.local/bin/mutation-canary"
+~~~
+
+Make sure `~/.local/bin` is on your `PATH`. For Bash, add this to
+`~/.profile` (or the startup file used by your shell):
+
+~~~sh
+export PATH="$HOME/.local/bin:$PATH"
+~~~
+
+Apply the change to the current shell, or open a new login shell:
+
+~~~sh
+export PATH="$HOME/.local/bin:$PATH"
+mutation-canary --help
+~~~
+
+To update the installed checkout:
+
+~~~sh
+git -C "$HOME/.local/share/mutation-canary" pull --ff-only
+~~~
+
+The command runs from the target project's working directory. It reads
+`.mutation-canary.yml` there by default, so the tool does not need to be
+copied into each project.
+
 ## Configure a target repository
 
 Create .mutation-canary.yml at the root of the project:
