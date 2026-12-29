@@ -11,12 +11,27 @@ jobs:
     name: specs
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: refs/pull/${{ github.event.pull_request.number }}/head
+      - name: Download pull request source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REF: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mkdir source
+          curl --fail --location --retry 3 \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$SOURCE_REF" \
+            --output source.tar.gz
+          tar -xzf source.tar.gz --strip-components=1 -C source
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "4.1"
-          bundler-cache: true
-      - run: bundle exec rspec
-      - run: bin/mutation-canary --help
+      - name: Install dependencies
+        working-directory: source
+        run: bundle install
+      - name: Run specs
+        working-directory: source
+        run: bundle exec rspec
+      - name: Check CLI
+        working-directory: source
+        run: ruby bin/mutation-canary --help
