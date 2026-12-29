@@ -3,17 +3,22 @@ module MutationCanary
     attr_reader :root, :github, :pull_request, :git, :mutations
 
     def self.load(path)
+      root, status = Open3.capture2("git", "rev-parse", "--show-toplevel")
+      raise Error, "Run mutation-canary inside a Git repository" unless
+        status.success?
+      root = File.realpath(root.strip)
+      config_path = File.expand_path(path, root)
       data = YAML.safe_load(
-        File.read(path), permitted_classes: [], aliases: false
+        File.read(config_path), permitted_classes: [], aliases: false
       )
-      new(data, File.expand_path(path))
+      new(data, root)
     rescue Psych::Exception, SystemCallError => error
       raise Error, "Could not read config #{path}: #{error.message}"
     end
 
-    def initialize(data, path)
+    def initialize(data, root)
       raise Error, "Config must be a YAML mapping" unless data.is_a?(Hash)
-      @root = File.realpath(File.dirname(path))
+      @root = File.realpath(root)
       @github = mapping(data, "github")
       @pull_request = mapping(data, "pull_request", {})
       @git = mapping(data, "git", {})
@@ -50,6 +55,9 @@ module MutationCanary
       if @github.key?("overall_conclusion")
         required_value(@github["overall_conclusion"],
                        "github.overall_conclusion")
+      end
+      if @github.key?("token_env")
+        required_string(@github, "token_env")
       end
       positive_integer(@github.fetch("timeout_seconds", 2400),
                        "github.timeout_seconds")
@@ -114,6 +122,8 @@ module MutationCanary
       files.each do |path|
         validate_relative_path(path, "allowed_files path")
       end
+      raise Error, "allowed_files entries must be unique" unless
+        files.uniq.length == files.length
       failures = item.fetch("expected_failures")
       raise Error, "expected_failures must be a non-empty sequence" unless
         failures.is_a?(Array) && !failures.empty?
