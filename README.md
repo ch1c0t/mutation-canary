@@ -54,6 +54,7 @@ Apply the change to the current shell, or open a new login shell:
 ~~~sh
 export PATH="$(ruby -rrubygems -e 'print File.join(Gem.user_dir, "bin")'):$PATH"
 mutation-canary --help
+mutation-canary --version
 ~~~
 
 To update the installed command, pull the latest source and reinstall
