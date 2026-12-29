@@ -14,6 +14,8 @@ RSpec.describe MutationCanary::Command do
   it "raises for unsuccessful commands" do
     expect do
       command.call(RbConfig.ruby, "-e", "exit 7", chdir: Dir.pwd)
-    end.to raise_error(MutationCanary::Error, /Command failed \\(7\\)/)
+    end.to raise_error(MutationCanary::Error) { |error|
+      expect(error.message).to include("Command failed (7)")
+    }
   end
 end
