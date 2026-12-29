@@ -28,38 +28,45 @@ bundle install
 bundle exec rspec
 ~~~
 
-## Install the command on PATH
+## Install the command
 
-Clone the tool into a stable location under your home directory and link
-its executable into `~/.local/bin`:
+Until the gem is published to RubyGems, build and install it from a clone:
 
 ~~~sh
-mkdir -p "$HOME/.local/share" "$HOME/.local/bin"
 git clone https://github.com/ch1c0t/mutation-canary.git \
   "$HOME/.local/share/mutation-canary"
-ln -sfn "$HOME/.local/share/mutation-canary/bin/mutation-canary" \
-  "$HOME/.local/bin/mutation-canary"
+cd "$HOME/.local/share/mutation-canary"
+
+gem build mutation-canary.gemspec
+gem install --user-install mutation-canary-0.1.0.gem
 ~~~
 
-Make sure `~/.local/bin` is on your `PATH`. For Bash, add this to
-`~/.profile` (or the startup file used by your shell):
+Add the user gem executable directory to your `PATH`. For Bash, add
+this line to `~/.profile` (or the startup file used by your shell):
 
 ~~~sh
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="$(ruby -rrubygems -e 'print File.join(Gem.user_dir, "bin")'):$PATH"
 ~~~
 
 Apply the change to the current shell, or open a new login shell:
 
 ~~~sh
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="$(ruby -rrubygems -e 'print File.join(Gem.user_dir, "bin")'):$PATH"
 mutation-canary --help
 ~~~
 
-To update the installed checkout:
+To update the installed command, pull the latest source and reinstall
+the package from that checkout:
 
 ~~~sh
 git -C "$HOME/.local/share/mutation-canary" pull --ff-only
+cd "$HOME/.local/share/mutation-canary"
+gem build mutation-canary.gemspec
+gem install --user-install --force mutation-canary-0.1.0.gem
 ~~~
+
+For development without installing the gem, run
+`ruby bin/mutation-canary` from the checkout.
 
 The command runs from the target project's working directory. It reads
 `.mutation-canary.yml` there by default, so the tool does not need to be
@@ -141,17 +148,15 @@ duplicate, missing, or unrelated failures cause verification to fail.
 From the target repository:
 
 ~~~sh
-ruby /path/to/mutation-canary/bin/mutation-canary --list
-ruby /path/to/mutation-canary/bin/mutation-canary protocol-version
+mutation-canary --list
+mutation-canary protocol-version
 ~~~
 
 You can select another base branch or config file:
 
 ~~~sh
-ruby /path/to/mutation-canary/bin/mutation-canary \
-  --base release/1.x protocol-version
-ruby /path/to/mutation-canary/bin/mutation-canary \
-  --config config/canaries.yml protocol-version
+mutation-canary --base release/1.x protocol-version
+mutation-canary --config config/canaries.yml protocol-version
 ~~~
 
 The runner writes downloaded reports under build/mutation-canary/.
